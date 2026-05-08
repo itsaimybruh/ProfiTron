@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BTC Profit Equation Solver</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --indigo-primary: #6366f1;
+            --indigo-secondary: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #818cf8;
+            --input-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .field-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex-grow: 1;
+            background-color: var(--input-bg);
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--indigo-primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .calc-btn {
+            background-color: var(--indigo-primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .calc-btn:hover {
+            background-color: var(--indigo-secondary);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #334155, transparent);
+            margin: 2rem 0;
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--accent);
+            line-height: 1.4;
+        }
+
+        .reset-btn {
+            width: 100%;
+            margin-top: 1rem;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid #334155;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BTC Profit Calculator</h1>
+    <p class="subtitle">Fill the knowns, calculate the unknown.</p>
+
+    <div class="input-group">
+        <label>Entry Price (€)</label>
+        <div class="field-wrapper">
+            <input type="number" id="entryPrice" placeholder="0.00" step="any">
+            <button class="calc-btn" onclick="solve('entryPrice')">Solve</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>BTC Amount (₿)</label>
+        <div class="field-wrapper">
+            <input type="number" id="btcAmount" placeholder="0.00000000" step="any">
+            <button class="calc-btn" onclick="solve('btcAmount')">Solve</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Total Value (€)</label>
+        <div class="field-wrapper">
+            <input type="number" id="totalValue" placeholder="0.00" step="any">
+            <button class="calc-btn" onclick="solve('totalValue')">Solve</button>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="input-group">
+        <label>Sell Price (€)</label>
+        <div class="field-wrapper">
+            <input type="number" id="sellPrice" placeholder="0.00" step="any">
+            <button class="calc-btn" onclick="solve('sellPrice')">Solve</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Profit Target (%)</label>
+        <div class="field-wrapper">
+            <input type="number" id="profitPercent" placeholder="30" step="any">
+            <button class="calc-btn" onclick="solve('profitPercent')">Solve</button>
+        </div>
+    </div>
+
+    <div class="info-box">
+        Equations used:<br>
+        • Total Value = Entry × BTC<br>
+        • Sell Price = Entry × (1 + Profit/100)
+    </div>
+
+    <button class="reset-btn" onclick="resetFields()">Clear All Fields</button>
+</div>
+
+<script>
+    function getVal(id) {
+        const v = document.getElementById(id).value;
+        return v === "" ? null : parseFloat(v);
+    }
+
+    function setVal(id, val) {
+        if (id === 'btcAmount') {
+            document.getElementById(id).value = val.toFixed(8);
+        } else if (id === 'profitPercent') {
+            document.getElementById(id).value = val.toFixed(2);
+        } else {
+            document.getElementById(id).value = val.toFixed(2);
+        }
+    }
+
+    function solve(target) {
+        const E = getVal('entryPrice');
+        const B = getVal('btcAmount');
+        const V = getVal('totalValue');
+        const S = getVal('sellPrice');
+        const P = getVal('profitPercent');
+
+        switch(target) {
+            case 'entryPrice':
+                if (S !== null && P !== null) setVal('entryPrice', S / (1 + P/100));
+                else if (V !== null && B !== null) setVal('entryPrice', V / B);
+                break;
+            
+            case 'btcAmount':
+                if (V !== null && E !== null) setVal('btcAmount', V / E);
+                break;
+
+            case 'totalValue':
+                if (E !== null && B !== null) setVal('totalValue', E * B);
+                break;
+
+            case 'sellPrice':
+                if (E !== null && P !== null) setVal('sellPrice', E * (1 + P/100));
+                break;
+
+            case 'profitPercent':
+                if (S !== null && E !== null && E !== 0) setVal('profitPercent', ((S / E) - 1) * 100);
+                break;
+        }
+    }
+
+    function resetFields() {
+        ['entryPrice', 'btcAmount', 'totalValue', 'sellPrice', 'profitPercent'].forEach(id => {
+            document.getElementById(id).value = "";
+        });
+    }
+</script>
+
+</body>
+</html>
